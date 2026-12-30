@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { aboutSchema, getAbout, type AboutData } from "@/lib/about";
+import { getWork, parseWorkMdx, type CaseStudyMeta } from "@/lib/content";
 
 export type StorageMode = {
   mode: "github" | "local";
@@ -59,12 +61,12 @@ async function githubRequest(url: string, token: string, init?: RequestInit) {
   });
 }
 
-async function getGitHubFileSha(
+async function getGitHubFile(
   repo: string,
   branch: string,
   repoPath: string,
   token: string,
-): Promise<string | null> {
+): Promise<{ sha: string; content: string } | null> {
   const url = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(repoPath).replace(/%2F/g, "/")}?ref=${encodeURIComponent(branch)}`;
   const res = await githubRequest(url, token);
   if (res.status === 404) return null;
@@ -72,8 +74,67 @@ async function getGitHubFileSha(
     const body = await res.text();
     throw new Error(`GitHub lookup failed (${res.status}): ${body}`);
   }
-  const data = (await res.json()) as { sha?: string };
-  return data.sha ?? null;
+  const data = (await res.json()) as { sha?: string; content?: string };
+  if (!data.sha) return null;
+  const decoded = data.content
+    ? Buffer.from(data.content.replace(/\n/g, ""), "base64").toString("utf8")
+    : "";
+  return { sha: data.sha, content: decoded };
+}
+
+export async function listCmsWorkItems(): Promise<CaseStudyMeta[]> {
+  const gh = getGitHubConfig();
+  if (!gh) {
+    return getWork();
+  }
+
+  const dirUrl = `https://api.github.com/repos/${gh.repo}/contents/content/work?ref=${encodeURIComponent(gh.branch)}`;
+  const res = await githubRequest(dirUrl, gh.token);
+  if (res.status === 404) return [];
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`GitHub list failed (${res.status}): ${body}`);
+  }
+
+  const entries = (await res.json()) as Array<{
+    name: string;
+    path: string;
+    type: string;
+  }>;
+  const mdxFiles = entries.filter(
+    (e) => e.type === "file" && e.name.endsWith(".mdx"),
+  );
+
+  const items = await Promise.all(
+    mdxFiles.map(async (entry) => {
+      const file = await getGitHubFile(gh.repo, gh.branch, entry.path, gh.token);
+      if (!file) return null;
+      return parseWorkMdx(entry.name.replace(/\.mdx$/, ""), file.content);
+    }),
+  );
+
+  return items
+    .filter((item): item is CaseStudyMeta => item !== null)
+    .sort((a, b) => a.order - b.order);
+}
+
+export async function readCmsAbout(): Promise<AboutData> {
+  const gh = getGitHubConfig();
+  if (!gh) {
+    return getAbout();
+  }
+
+  const file = await getGitHubFile(gh.repo, gh.branch, "content/about.json", gh.token);
+  if (!file) {
+    return getAbout();
+  }
+  const parsed = aboutSchema.safeParse(JSON.parse(file.content));
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid content/about.json on GitHub: ${JSON.stringify(parsed.error.flatten().fieldErrors)}`,
+    );
+  }
+  return parsed.data;
 }
 
 export async function saveCmsFile(
@@ -85,7 +146,7 @@ export async function saveCmsFile(
   const gh = getGitHubConfig();
 
   if (gh) {
-    const sha = await getGitHubFileSha(gh.repo, gh.branch, safePath, gh.token);
+    const existing = await getGitHubFile(gh.repo, gh.branch, safePath, gh.token);
     const url = `https://api.github.com/repos/${gh.repo}/contents/${encodeURIComponent(safePath).replace(/%2F/g, "/")}`;
     const res = await githubRequest(url, gh.token, {
       method: "PUT",
@@ -93,7 +154,7 @@ export async function saveCmsFile(
         message: commitMessage,
         content: Buffer.from(content, "utf8").toString("base64"),
         branch: gh.branch,
-        ...(sha ? { sha } : {}),
+        ...(existing ? { sha: existing.sha } : {}),
       }),
     });
     if (!res.ok) {
@@ -119,19 +180,23 @@ export async function saveCmsFile(
 export async function deleteCmsFile(
   repoPath: string,
   commitMessage: string,
-): Promise<{ mode: "github" | "local" }> {
+): Promise<{ mode: "github" | "local"; commitUrl?: string }> {
   const safePath = assertSafeRepoPath(repoPath);
   const gh = getGitHubConfig();
 
   if (gh) {
-    const sha = await getGitHubFileSha(gh.repo, gh.branch, safePath, gh.token);
-    if (!sha) return { mode: "github" };
+    const existing = await getGitHubFile(gh.repo, gh.branch, safePath, gh.token);
+    if (!existing) {
+      throw new Error(
+        `File not found on GitHub (${gh.repo}@${gh.branch}): ${safePath}`,
+      );
+    }
     const url = `https://api.github.com/repos/${gh.repo}/contents/${encodeURIComponent(safePath).replace(/%2F/g, "/")}`;
     const res = await githubRequest(url, gh.token, {
       method: "DELETE",
       body: JSON.stringify({
         message: commitMessage,
-        sha,
+        sha: existing.sha,
         branch: gh.branch,
       }),
     });
@@ -139,7 +204,8 @@ export async function deleteCmsFile(
       const body = await res.text();
       throw new Error(`GitHub delete failed (${res.status}): ${body}`);
     }
-    return { mode: "github" };
+    const data = (await res.json()) as { commit?: { html_url?: string } };
+    return { mode: "github", commitUrl: data.commit?.html_url };
   }
 
   if (process.env.VERCEL) {

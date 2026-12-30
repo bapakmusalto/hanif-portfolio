@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { getAbout } from "@/lib/about";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { getStorageMode } from "@/lib/cms-storage";
-import { getWork } from "@/lib/content";
+import {
+  getStorageMode,
+  listCmsWorkItems,
+  readCmsAbout,
+} from "@/lib/cms-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -16,23 +18,26 @@ export default async function AdminPage() {
   const authed = await isAdminAuthenticated();
   const storage = getStorageMode();
 
+  const [initialWork, initialAbout] = authed
+    ? await Promise.all([listCmsWorkItems(), readCmsAbout()])
+    : [
+        [],
+        {
+          headline: "",
+          bio: [""],
+          quickFacts: [],
+          principles: [],
+          experience: [],
+        },
+      ];
+
   return (
     <AdminShell
       initialAuth={authed}
       isDev={process.env.NODE_ENV !== "production"}
       storage={storage}
-      initialWork={authed ? getWork() : []}
-      initialAbout={
-        authed
-          ? getAbout()
-          : {
-              headline: "",
-              bio: [""],
-              quickFacts: [],
-              principles: [],
-              experience: [],
-            }
-      }
+      initialWork={initialWork}
+      initialAbout={initialAbout}
     />
   );
 }

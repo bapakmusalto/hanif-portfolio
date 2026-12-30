@@ -38,6 +38,23 @@ export type CaseStudyMeta = z.infer<typeof frontmatterSchema> & {
 
 const WORK_DIR = path.join(process.cwd(), "content", "work");
 
+export function parseWorkMdx(slug: string, raw: string): CaseStudyMeta {
+  const { data, content } = matter(raw);
+  const parsed = frontmatterSchema.safeParse(data);
+
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid frontmatter in ${slug}.mdx: ${JSON.stringify(parsed.error.flatten().fieldErrors)}`,
+    );
+  }
+
+  return {
+    ...parsed.data,
+    slug,
+    content,
+  };
+}
+
 function readCollection(dir: string): CaseStudyMeta[] {
   if (!fs.existsSync(dir)) return [];
 
@@ -46,20 +63,7 @@ function readCollection(dir: string): CaseStudyMeta[] {
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => {
       const raw = fs.readFileSync(path.join(dir, file), "utf8");
-      const { data, content } = matter(raw);
-      const parsed = frontmatterSchema.safeParse(data);
-
-      if (!parsed.success) {
-        throw new Error(
-          `Invalid frontmatter in ${file}: ${JSON.stringify(parsed.error.flatten().fieldErrors)}`,
-        );
-      }
-
-      return {
-        ...parsed.data,
-        slug: file.replace(/\.mdx$/, ""),
-        content,
-      };
+      return parseWorkMdx(file.replace(/\.mdx$/, ""), raw);
     })
     .sort((a, b) => a.order - b.order);
 }

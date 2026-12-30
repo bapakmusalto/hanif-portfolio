@@ -3,8 +3,12 @@ import { NextResponse } from "next/server";
 import matter from "gray-matter";
 import { z } from "zod";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { deleteCmsFile, getStorageMode, saveCmsFile } from "@/lib/cms-storage";
-import { getWork } from "@/lib/content";
+import {
+  deleteCmsFile,
+  getStorageMode,
+  listCmsWorkItems,
+  saveCmsFile,
+} from "@/lib/cms-storage";
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -49,7 +53,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   return NextResponse.json({
-    items: getWork(),
+    items: await listCmsWorkItems(),
     storage: getStorageMode(),
   });
 }

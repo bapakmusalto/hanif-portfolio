@@ -1,15 +1,15 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { aboutSchema, getAbout } from "@/lib/about";
+import { aboutSchema } from "@/lib/about";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { getStorageMode, saveCmsFile } from "@/lib/cms-storage";
+import { getStorageMode, readCmsAbout, saveCmsFile } from "@/lib/cms-storage";
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   return NextResponse.json({
-    about: getAbout(),
+    about: await readCmsAbout(),
     storage: getStorageMode(),
   });
 }

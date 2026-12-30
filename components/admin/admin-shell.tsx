@@ -280,13 +280,23 @@ export function AdminShell({
         `/api/admin/work?slug=${encodeURIComponent(draft.slug)}`,
         { method: "DELETE" },
       );
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        mode?: string;
+      };
       if (!res.ok) {
         flash("err", data.error ?? "Failed to delete project.");
         return;
       }
+      const deletedSlug = draft.slug;
       await refreshAll();
-      flash("ok", `Deleted ${draft.slug}.mdx.`);
+      flash(
+        "ok",
+        data.mode === "github"
+          ? `Deleted ${deletedSlug}.mdx from GitHub. Vercel will redeploy the live site shortly.`
+          : `Deleted ${deletedSlug}.mdx.`,
+      );
     } catch {
       flash("err", "Network error while deleting project.");
     } finally {
