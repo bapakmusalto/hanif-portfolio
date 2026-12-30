@@ -1,0 +1,489 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-cream: #f4f0e8;
+  --color-cream-deep: #e9e3d6;
+  --color-ink: #141414;
+  --color-ink-soft: #3d3a34;
+  --color-ink-mute: #5f5a51;
+  --color-line: #1414141f;
+  --color-orange: #ff3700;
+  --color-orange-deep: #b33000;
+  --color-cream-mute: #a29c93;
+  --color-lime: #d7ff69;
+  --color-violet: #5453e2;
+  --color-space: #0b0a14;
+  --color-space-soft: #15142a;
+  --color-night: #0e0e0f;
+  --color-night-soft: #17171a;
+  --color-night-line: #ffffff1a;
+
+  --font-display: var(--font-jersey), ui-monospace, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-vt), ui-monospace, monospace;
+
+  --text-kicker: 0.8125rem;
+  --text-kicker--line-height: 1.1rem;
+  --text-mega: clamp(2.75rem, 7vw, 6.25rem);
+  --text-mega--line-height: 1;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+}
+
+@utility kicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-kicker);
+  line-height: 1.15rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+/* hard-edged pixel frame: 2px ink border + offset shadow */
+@utility px-box {
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+@utility px-box-light {
+  border: 2px solid #f4f0e8;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 0 #f4f0e8;
+}
+
+@utility px-chip {
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 0 var(--color-ink);
+}
+
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-color: #14141455;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 200ms ease;
+}
+
+@utility hairline {
+  border-top: 2px solid var(--color-ink);
+}
+
+@utility grid-paper {
+  background-image:
+    linear-gradient(to right, #1414140d 1px, transparent 1px),
+    linear-gradient(to bottom, #1414140d 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* staircase divider — 4px steps of ink on light, cream on dark */
+@utility rule-steps {
+  height: 4px;
+  background-image: linear-gradient(
+    to right,
+    var(--color-ink) 0 4px,
+    transparent 4px 8px
+  );
+  background-size: 8px 4px;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-color: transparent;
+}
+
+@utility rule-steps-light {
+  height: 4px;
+  background-image: linear-gradient(
+    to right,
+    var(--color-cream) 0 4px,
+    transparent 4px 8px
+  );
+  background-size: 8px 4px;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-color: transparent;
+}
+
+/* 24px checker dither strip between cream and space sections */
+@utility dither {
+  height: 24px;
+  background-color: var(--color-cream);
+  background-image:
+    linear-gradient(45deg, var(--color-space) 25%, transparent 25% 75%, var(--color-space) 75%),
+    linear-gradient(45deg, var(--color-space) 25%, transparent 25% 75%, var(--color-space) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
+}
+
+@utility dither-reverse {
+  height: 24px;
+  background-color: var(--color-space);
+  background-image:
+    linear-gradient(45deg, var(--color-cream) 25%, transparent 25% 75%, var(--color-cream) 75%),
+    linear-gradient(45deg, var(--color-cream) 25%, transparent 25% 75%, var(--color-cream) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
+}
+
+/* sky → cream, keeps the pixel edge between the hero and the page */
+@utility dither-sky {
+  height: 28px;
+  background-color: var(--color-cream);
+  background-image:
+    linear-gradient(45deg, #58a85a 25%, transparent 25% 75%, #58a85a 75%),
+    linear-gradient(45deg, #58a85a 25%, transparent 25% 75%, #58a85a 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 7px 7px;
+}
+
+/* body-text orange that clears 4.5:1 on cream */
+@utility text-orange-ink {
+  color: var(--color-orange-deep);
+}
+
+/* 44px minimum tap target, keeps visual padding tight */
+@utility tap {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* floating nav surface — pixel-brutalist frame driven by --nav scroll variable */
+.nav-glass {
+  background-color: rgb(244 240 232 / 0.94);
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  will-change: opacity;
+}
+
+.nav-glass-dark {
+  background-color: rgb(11 10 20 / 0.94);
+  border-color: rgb(244 240 232 / 0.35);
+  box-shadow: 4px 4px 0 0 rgb(244 240 232 / 0.22);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-glass {
+    background-color: var(--color-cream);
+  }
+
+  .nav-glass-dark {
+    background-color: var(--color-space);
+  }
+}
+
+/* scroll reveal — hidden state only exists once JS has set html.reveal-ready */
+html.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 0.8, 0.24, 1),
+    transform 0.5s cubic-bezier(0.22, 0.8, 0.24, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.reveal-ready [data-reveal][data-reveal-in] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 8-bit motion */
+@keyframes rocket-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleY(0.6);
+    opacity: 0.85;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translate3d(calc(var(--drift, 20px) * -1), 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 20px), 0, 0);
+  }
+}
+
+.rocket-float {
+  animation: rocket-float 3.4s steps(8, end) infinite;
+}
+
+.flame-flicker {
+  animation: flame-flicker 0.36s steps(2, end) infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+.pixel-star {
+  animation: twinkle 2.8s steps(2, end) infinite;
+}
+
+/* Liftoff hero overrides — vendor styles are injected at runtime, so win on specificity */
+.pxs.hanif-liftoff {
+  --pxs-sans: var(--font-jersey), ui-monospace, monospace;
+  --pxs-mono: var(--font-vt), ui-monospace, monospace;
+  /* the sky scene behind the canvas supplies the background */
+  background: transparent;
+}
+
+.pxs.hanif-liftoff .pxs-nav {
+  display: none !important;
+}
+
+.pxs.pxs-liftoff.hanif-liftoff .pxs-h1 {
+  letter-spacing: 0;
+  line-height: 1.02;
+  font-size: clamp(38px, 4.6vw, 74px);
+  text-transform: none;
+}
+
+.pxs.pxs-liftoff.hanif-liftoff .pxs-hero {
+  top: 50%;
+  transform: translateY(-52%);
+  max-width: 720px;
+}
+
+@container pxs (max-width: 720px) {
+  .pxs.pxs-liftoff.hanif-liftoff .pxs-hero {
+    top: 76px;
+    transform: none;
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    padding: 14px;
+    border: 2px solid var(--line);
+    background: var(--page);
+    z-index: 3;
+  }
+
+  .pxs.pxs-liftoff.hanif-liftoff .pxs-h1 {
+    font-size: 28px;
+    line-height: 30px;
+  }
+
+  .pxs.pxs-liftoff.hanif-liftoff .pxs-kicker {
+    font-size: 9px;
+    margin-bottom: 10px;
+  }
+
+  .pxs.pxs-liftoff.hanif-liftoff .pxs-sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 18px;
+    margin-top: 8px;
+  }
+
+  .pxs.pxs-liftoff.hanif-liftoff .pxs-ghost {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .pxs.pxs-liftoff.hanif-liftoff .pxs-ctas {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .pxs.pxs-liftoff.hanif-liftoff .pxs-primary,
+  .pxs.pxs-liftoff.hanif-liftoff .pxs-ghost {
+    height: 40px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
+  .pxs.pxs-liftoff.hanif-liftoff .pxs-chip {
+    left: 12px;
+    right: auto;
+    bottom: 22px;
+    top: auto;
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .pxs.hanif-liftoff {
+    height: clamp(660px, 82svh, 760px) !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .pxs.hanif-liftoff .pxs-hint {
+    font-size: 0;
+  }
+
+  .pxs.hanif-liftoff .pxs-hint::after {
+    content: "tap to launch";
+    font-size: 11px;
+  }
+}
+
+.pxs.pxs-liftoff.hanif-liftoff .pxs-sub {
+  font-family: var(--font-inter), sans-serif;
+  max-width: 34em;
+}
+
+.pxs.pxs-liftoff.hanif-liftoff .pxs-kicker {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.pxs.pxs-liftoff.hanif-liftoff .pxs-primary,
+.pxs.pxs-liftoff.hanif-liftoff .pxs-ghost {
+  border-radius: 0;
+  font-family: var(--font-vt), monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pxs.pxs-liftoff.hanif-liftoff .pxs-chip {
+  border-radius: 0;
+  font-family: var(--font-vt), monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pxs,
+  .pxs *,
+  .pxs *::before,
+  .pxs *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* subtle CRT grid over the space sections */
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.prose-case {
+  --tw-prose-body: var(--color-ink-soft);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-links: var(--color-orange-deep);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-orange);
+  --tw-prose-hr: #14141426;
+  --tw-prose-bullets: var(--color-orange-deep);
+  max-width: 68ch;
+}
+
+.prose-case h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  line-height: 1.1;
+  margin-top: 3.5rem;
+  margin-bottom: 1rem;
+}
+
+.prose-case h3 {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-case p,
+.prose-case li {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.prose-case blockquote {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-style: normal;
+  border-left-width: 3px;
+  padding-left: 1.25rem;
+}

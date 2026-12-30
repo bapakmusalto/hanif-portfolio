@@ -1,0 +1,99 @@
+---
+title: "Kelola Partner Revamp"
+summary: "Reworked how Komtim handles talent placements, transfers, and assignment letters — moving from scattered spreadsheets and manual SKs to a single event-based flow with clear guardrails."
+role: "Associate Product Manager"
+timeline: "Q2 – Q3 2026"
+team: "2 engineers, 1 designer, 2 ops managers"
+surface: "Web Admin, Mitra Komtim App"
+status: "Shipped"
+tags: ["B2B", "Ops tooling", "Workflow", "Mobile"]
+stack: ["Figma", "KPI-MCP", "Notion"]
+featured: true
+order: 1
+coverLabel: "Assign"
+draftNote: "Rows without confirmed numbers are marked 'still measuring'. Fill them in before publishing, or remove them."
+metrics:
+  - label: "Assignment steps"
+    before: "—"
+    after: "—"
+    note: "Manual steps before vs. after — pending confirmation."
+  - label: "SK generation"
+    before: "Manual, ad hoc"
+    after: "Auto-generated per event"
+  - label: "Time to assign"
+    before: "—"
+    after: "—"
+    note: "Using a proxy metric if exact timing data isn't available."
+  - label: "Rework per assignment"
+    before: "Frequent, no audit trail"
+    after: "Activity log per event"
+    note: "Qualitative for now — no baseline figure yet."
+---
+
+## Context
+
+Komtim places e-commerce talent — Customer Service, Marketplace Admin, Advertiser, and Livestreamer — with business partners. Every placement, transfer, or offboarding has direct billing implications: who gets invoiced, how much the admin fee is, and from which effective date.
+
+The old workflow got the job done, but there wasn't a single source of truth. Placements were tracked across multiple tools, assignment letters (SK) were created separately after the fact, and whenever something didn't match, it was hard to trace when a change happened or who approved it.
+
+## The problem
+
+Talking with the ops managers and talent leads, three pain points kept coming up:
+
+- **Assignment letters (SK) lagged behind actual placements.** Because SK documents were generated manually, there were gaps where talent had already started working without a finalized letter on record.
+- **Different operational changes were treated the same.** Changing a Talent Lead or switching office locations didn't have the same commercial impact as a full partner transfer, yet the old flow blurred them together.
+- **History was hard to reconstruct.** When a partner raised a billing question, the team often had to piece together what happened from chat threads and spreadsheets.
+
+## Constraints
+
+- **Small team, 2-week sprints.** With 2 engineers on the product, a full rewrite of the partner module wasn't realistic.
+- **Multiple surfaces to keep in sync.** Logic had to stay consistent across Web Admin (`my.komerce`) and Mitra Komtim App, while keeping UI/UX concepts aligned for the partner-facing Komtim App.
+- **Existing financial rules were non-negotiable.** 11% VAT applies strictly to the admin fee (never to talent salary), and unpaid invoices block offboarding or talent replacement. The new flow had to respect those rules from day one.
+- **No downtime.** Ops relies on this tool every weekday.
+
+## Options & decision
+
+We looked at three ways to approach it:
+
+| Option | Approach | Trade-off |
+| --- | --- | --- |
+| A. Patch the existing form | Add validations to the current form while keeping SK manual | Quick to ship, but leaves the core document gap untouched |
+| B. Full event-sourced rewrite | Rebuild the entire partner module around event sourcing | Clean in theory, too large and risky for our sprint capacity |
+| C. Assignment as an event, SK as an output | Store each placement action as a structured event and auto-generate the SK from it | Manageable scope, fixes the root issue, and stays compatible with adjacent modules |
+
+We went with **Option C**. The core issue wasn't just form validation — it was that the legal document lived separately from the placement action itself. Generating the SK directly from the event meant the system could always explain why a document existed.
+
+One deliberate cut: we didn't migrate historical records into the new model. The effort outweighed the benefit, so older records stayed read-only.
+
+### Key business rules locked in
+
+- **Auto-generated SKs** on placement events — no manual trigger button and no "SK Incomplete" badge to chase down.
+- **Three SK types:** *Penetapan* (initial placement), *Mutasi Peralihan Talent Partner* (partner transfer), and *Mutasi Peralihan Penempatan Kantor* (office transfer).
+- **Force Off doesn't generate an SK** — it uses a drawer for reason and effective date, recorded in the activity log.
+- **Talent Lead changes and office changes don't trigger an SK** — they're tracked in the activity log only.
+- **Unpaid invoices act as a hard block** on Off Talent and Ganti Talent actions — not a soft warning that can be clicked past.
+
+## Execution
+
+We broke delivery into four parts:
+
+1. **Assignment event model** — a unified record with explicit event types.
+2. **SK generation pipeline** — document templates mapped to each eligible event type.
+3. **Guardrail layer** — unpaid invoice blocks, valid status transitions, and submission checks.
+4. **Activity log** — a clear record of who made a change, when, and why.
+
+On the documentation side, I put together cross-surface flow diagrams, a PRD with field specs and validation boundaries, and Gherkin scenarios covering happy paths, invalid inputs, and billing edge cases.
+
+## Outcome
+
+{/* Add confirmed numbers once measured. */}
+
+SK creation is no longer a separate manual follow-up — documents are generated automatically when the event happens, and ops has a clear activity log instead of digging through chats. Exact hours saved per week are still being measured.
+
+## Takeaways
+
+**What worked well:** defining the event model first and the document templates second. Early on, I almost started with the SK templates, which would have caused rework once the underlying events shifted.
+
+**What I'd do differently:** bring Finance into the room earlier. The unpaid invoice hard block looked like a straightforward system rule at first, but it's really a commercial policy decision. Involving them in week one instead of week three would have saved back-and-forth.
+
+**What's still open:** partners still can't submit change requests directly in the app — they reach out via WhatsApp to their Talent Lead, who submits through Mitra Komtim App. That was an intentional scope boundary for this phase and is a strong candidate for a future iteration.

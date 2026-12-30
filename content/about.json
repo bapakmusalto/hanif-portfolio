@@ -1,0 +1,68 @@
+{
+  "headline": "Hi, I'm Hanif.",
+  "bio": [
+    "I'm an Associate Product Manager at Komerce, working across two products: Komtim — an e-commerce talent staffing platform covering Customer Service, Marketplace Admin, Advertiser, and Livestreamer roles — and Komlabs — a multi-platform affiliate creator management platform for TikTok MCN/TAP and Shopee MCN.",
+    "Day to day, I work across several surfaces: internal web admin dashboards, the Mitra Komtim mobile app for talent leads and staff, partner-facing UI/UX concepts for the Komtim app, and creator-facing web pages on komlabs.id. Each product runs with a 2-engineer team on 2-week sprints, so keeping scope clear really matters.",
+    "I studied Informatics Engineering at Universitas Muhammadiyah Surakarta (GPA 3.59/4.00, Cum Laude), and found my way into product through product design, user experience, and public relations. That mix still shapes how I work — I care about building products people actually need, where the user experience feels intuitive and the business logic holds up underneath.",
+    "I'm currently open to new opportunities — both full-time Product Manager roles and select client projects (resume available on request)."
+  ],
+  "quickFacts": [
+    { "label": "Availability", "value": "Open to PM roles & client projects" },
+    { "label": "Based in", "value": "Purbalingga, Indonesia" },
+    { "label": "Current role", "value": "Associate Product Manager, Komerce" },
+    { "label": "Education", "value": "B.Sc. Informatics, UMS — Cum Laude" },
+    { "label": "Focus", "value": "User-centered products, B2B & mobile" }
+  ],
+  "principles": [
+    {
+      "title": "Keep decisions documented",
+      "body": "Writing down why we chose a path saves the team from having the same debate twice, especially when requirements shift."
+    },
+    {
+      "title": "Pay attention to edge cases",
+      "body": "The happy path is usually the easy part. Most real-world headaches come from things like unpaid invoices, duplicate accounts, or self-approvals."
+    },
+    {
+      "title": "Simple over clever",
+      "body": "A predictable flow is usually more helpful than a flashy one — especially for ops teams who use these tools every day."
+    }
+  ],
+  "experience": [
+    {
+      "role": "Associate Product Manager",
+      "org": "Komerce",
+      "period": "Apr 2026 — Present",
+      "note": "Manage Komtim and Komlabs across web admin, mobile apps, and creator-facing web pages — covering discovery, PRDs, UI/UX flows, and sprint delivery."
+    },
+    {
+      "role": "Product Manager Intern",
+      "org": "Run System",
+      "period": "Nov 2025 — Mar 2026",
+      "note": "Product discovery, PRD drafting, and sprint coordination."
+    },
+    {
+      "role": "UI Designer Intern",
+      "org": "Cansaas Agency",
+      "period": "Dec 2024 — Mar 2025",
+      "note": "Interface design for client projects."
+    },
+    {
+      "role": "Media Staff",
+      "org": "3rd ICAC UMS",
+      "period": "May — Jun 2024",
+      "note": "Media and documentation for an international conference."
+    },
+    {
+      "role": "IT Intern (UI Designer)",
+      "org": "Pos Indonesia KCU Solo",
+      "period": "Feb — Apr 2024",
+      "note": "Internal UI design support."
+    },
+    {
+      "role": "Public Relation Manager",
+      "org": "Muhammadiyah English Debating Society",
+      "period": "Jan — Dec 2023",
+      "note": "Stakeholder engagement, up 22.5% during tenure."
+    }
+  ]
+}
