@@ -1,0 +1,102 @@
+---
+title: "Komlabs Multi-Platform Expansion"
+summary: "Re-architecting Komlabs from a single-platform TikTok database and 10-tab ops spreadsheet into a 1-to-N TikTok & Shopee MCN platform with self-service creator reporting."
+role: "Associate Product Manager"
+timeline: "Q4 2026 – Q1 2027"
+team: "2 engineers, 1 designer, ops team"
+surface: "Komlabs Web Admin, Public & Creator Web"
+status: "Ongoing"
+product: "Komlabs"
+tier: "flagship"
+tags: ["Architecture", "Multi-platform", "Data modeling", "Ops tooling"]
+stack: ["Figma", "PRD & Gherkin", "Notion"]
+featured: true
+published: false
+order: 3
+coverLabel: "Multi-Plat"
+icon: "flask"
+accent: "#8ed1f5"
+headlineMetric: "1:1 TikTok DB & 10-tab ops sheet → 1-to-N TikTok/Shopee schema & /report"
+metrics:
+  - label: "Creator data model"
+    before: "1:1 TikTok-only profile"
+    after: "1 profile → N social accounts (TikTok & Shopee)"
+  - label: "Account governance"
+    before: "Global status per creator"
+    after: "Independent status per social account"
+  - label: "Campaign ops tracking"
+    before: "10-tab, 3,700+ row spreadsheet"
+    after: "In-admin delivery tracker + self-service /report"
+  - label: "Campaign scope rule"
+    before: ""
+    after: "1 Campaign = 1 immutable platform"
+---
+
+## Context
+
+Komlabs started as an official **TikTok MCN & TAP** creator management platform. As the business expanded into **Shopee MCN**, every shortcut built for a single-platform world broke at once: creator profiles assumed one social account, membership status was global per person, and ops teams were juggling a 10-tab, 3,700+ row spreadsheet to track campaign deliverables.
+
+The goal of this initiative was to prepare a clean, sprint-ready handover that unifies TikTok and Shopee under one extensible architecture while retiring the most brittle spreadsheet workflows.
+
+## The problem
+
+Three structural bottlenecks blocked multi-platform growth:
+
+- **1-to-1 profile rigidity.** Real creators often manage multiple TikTok handles alongside a Shopee account — each with different niches, followers, GMV, and MCN/TAP status. Storing those fields directly on the creator profile forced duplicates and conflicting data.
+- **Unscalable manual reporting.** Ops tracked deliverable approvals, content links, and delivery rates across a 10-tab spreadsheet with thousands of rows — vulnerable to formula breaks, double-counting, and slow campaign updates.
+- **Privacy risk in login-free flows.** Without creator authentication, letting returning creators add a new platform risked exposing existing profile details (`Name`, `Address`, `Phone`) if auto-filled on the public form.
+
+## Constraints
+
+- **Small engineering capacity.** With a 2-engineer squad running 2-week sprints, introducing full auth/portal infrastructure carries a clear upfront sprint cost compared to iterating on public forms.
+- **Strict ops export requirements.** Pre-campaign Excel exports differ by platform — Shopee campaigns need shipping address plus optional Instagram/Facebook links for manual sample fulfillment.
+- **MCN vs. TAP separation.** Continuous weekly MCN aggregates and campaign-scoped TAP records still had to remain strictly decoupled across data models and parsers.
+- **No legacy password migration.** Returning creators had registered without passwords, so any login option had to reconnect accounts seamlessly via email OTP or Google sign-in.
+
+## Options & decision
+
+For the handover, I framed two concrete architectural paths so leadership and engineering could weigh short-term speed against long-term tech debt:
+
+| Dimension | Option 1: Creator Portal (OTP / Google) | Option 2: No-Login Public Form |
+| --- | --- | --- |
+| Creator access | Login via Email OTP / Google; auto-links legacy creators by email | No login; public `/pendaftaran` and `/campaigns` forms |
+| Multi-account management | Dedicated profile & account list (`>1` TikTok / Shopee) | Separate "Add Account" mode verified by Email + Phone |
+| Sample address & links | Entered once, auto-prefilled on every campaign | Must be re-entered on every campaign (privacy rule) |
+| Campaign status tracking | Self-service "My Campaigns" view | Relies on admin WhatsApp updates |
+| Engineering effort | Higher upfront (+1 sprint for auth & thin portal) | Faster initial launch (-1 sprint), higher validation complexity |
+
+**Recommendation:** Option 1 minimizes long-term UX friction and tech debt, while Option 2 remains fully specified as a lower-effort fallback if Q1 bandwidth requires shipping Shopee onboarding sooner.
+
+<Callout title="Key privacy & scope calls" tone="orange">
+  **Zero Auto-Fill in public flows:** Under Option 2, entering an existing email must never reveal stored profile fields — it switches immediately into a rate-limited `Email + Phone` verification mode.
+  **Dropping the Question Builder:** Because form inputs now feed `Auto-Filter`, platform exports, and account profiles directly, we replaced the flexible custom question builder with lightweight Content Settings and locked system fields.
+</Callout>
+
+## How it works
+
+<BeforeAfter title="Architectural shift across Web Admin & creator web">
+  <CompareRow label="Account structure" before="1 creator record = 1 TikTok handle" after="1 creator (Email) → N social accounts (TikTok & Shopee)" />
+  <CompareRow label="Membership status" before="Global status blocking all activity" after="Independent per account (Suspend in TikTok ≠ blocked in Shopee)" />
+  <CompareRow label="Campaign scoping" before="Implicit TikTok assumptions" after="Immutable 1 Campaign = 1 Platform locked at publish" />
+  <CompareRow label="Admin Upgrade Status" before="1 row per creator person" after="1 row per social account with independent status dropdown" />
+  <CompareRow label="Content reporting" before="10-tab, 3,700+ row ops sheet" after="In-admin delivery tracker + split 2-column /report workspace" />
+</BeforeAfter>
+
+<RuleGrid title="Core multi-platform rules">
+  <Rule title="Independent account statuses" detail="TAP, MCN, Suspend, and Blacklist attach to each social account individually so a restriction on one platform never cascades blindly to another." />
+  <Rule title="Platform-scoped filtering & exports" detail="Auto-Filter Skala, Top 5 recommendations, and Pre-Campaign Excel exports read strictly from the campaign's platform metrics (8 columns for TikTok, 10 for Shopee)." />
+  <Rule title="Idempotent /report sync" detail="The self-service creator reporting workspace validates platform domains, stages submissions per SOW slot, and prevents double-counting when syncing to admin metrics." />
+  <Rule title="Non-destructive merge compatibility" detail="Consolidating two creator profiles unions their social accounts automatically and only prompts conflicts when identical (Platform + Username) pairs collide." />
+</RuleGrid>
+
+## Outcome & current status
+
+**Currently in handover / Q1 build (not yet shipped).** The complete multi-platform PRD, 2-option trade-off matrix, Mermaid user flows, wireframe checklist, and Gherkin scenarios (positive, negative, and edge cases) are finalized to guide wireframing and sprint execution.
+
+Target post-launch criteria defined in the PRD include Shopee MCN onboarding adoption, 100% valid sample shipping address coverage on Pre-Campaign exports, and >= 70% campaign registration completion under the portal flow (>= 60% under the no-login fallback).
+
+## Takeaways
+
+**What worked well.** Documenting both architecture options side-by-side instead of pitching only the ideal state. It gave engineering and leadership concrete sprint-effort trade-offs to align on before committing code.
+
+**What I'd do differently.** Audit the ops Excel export template earlier. Discovering Shopee's extra manual sample fields (`Alamat Lengkap`, optional Instagram/Facebook links) late would have meant retrofitting the Form Builder twice — dropping it outright made the schema far cleaner.

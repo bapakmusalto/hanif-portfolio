@@ -5,7 +5,12 @@ import { useEffect, useMemo, useState } from "react";
 import { ProjectIcon } from "@/components/pixel/project-icon";
 import type { CaseStudyMeta } from "@/lib/content";
 
-type WorkItem = Omit<CaseStudyMeta, "content">;
+type WorkItem = Omit<CaseStudyMeta, "content"> & {
+  product?: string;
+  accent?: string;
+  headlineMetric?: string;
+  readingTime?: number;
+};
 
 const ACCENTS = ["#ffb37a", "#a8a6f5", "#d7ff69", "#8ed1f5", "#ff8fb3", "#ffd23f"];
 
@@ -24,7 +29,13 @@ function statusDot(status: string, active: boolean) {
   return "bg-[#ffb37a]";
 }
 
-export function WorkTerminal({ items }: { items: WorkItem[] }) {
+export function WorkTerminal({
+  items,
+  showStatusFilter = true,
+}: {
+  items: WorkItem[];
+  showStatusFilter?: boolean;
+}) {
   const filters = useMemo(() => {
     const seen = new Set<string>();
     const list = ["All"];
@@ -41,11 +52,11 @@ export function WorkTerminal({ items }: { items: WorkItem[] }) {
   const [selectedSlug, setSelectedSlug] = useState<string>(items[0]?.slug ?? "");
 
   const filtered = useMemo(() => {
-    if (filter === "All") return items;
+    if (!showStatusFilter || filter === "All") return items;
     return items.filter(
       (item) => item.status.toLowerCase() === filter.toLowerCase(),
     );
-  }, [filter, items]);
+  }, [filter, items, showStatusFilter]);
 
   const activeIndex = useMemo(() => {
     const idx = filtered.findIndex((item) => item.slug === selectedSlug);
@@ -70,14 +81,17 @@ export function WorkTerminal({ items }: { items: WorkItem[] }) {
   if (!activeItem) return null;
 
   const globalIndex = items.findIndex((i) => i.slug === activeItem.slug);
-  const accent = ACCENTS[(globalIndex >= 0 ? globalIndex : 0) % ACCENTS.length];
+  const accent =
+    activeItem.accent ??
+    ACCENTS[(globalIndex >= 0 ? globalIndex : 0) % ACCENTS.length];
   const solidMetrics = activeItem.metrics
     .filter((m) => m.after.trim() !== "—" && m.after.trim() !== "")
     .slice(0, 2);
 
   return (
-    <div className="mt-7">
+    <div className={showStatusFilter ? "mt-7" : "mt-6"}>
       {/* Filter bar */}
+      {showStatusFilter ? (
       <div
         role="tablist"
         aria-label="Filter projects by status"
@@ -116,6 +130,7 @@ export function WorkTerminal({ items }: { items: WorkItem[] }) {
           );
         })}
       </div>
+      ) : null}
 
       {/* Split game-select terminal */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:gap-8">
@@ -190,7 +205,10 @@ export function WorkTerminal({ items }: { items: WorkItem[] }) {
                             isSelected,
                           )}`}
                         />
-                        <span>{item.status}</span>
+                        <span>
+                          {item.product ? `${item.product} · ` : ""}
+                          {item.status}
+                        </span>
                         <span>·</span>
                         <span className="truncate">{item.timeline}</span>
                       </span>
@@ -241,7 +259,7 @@ export function WorkTerminal({ items }: { items: WorkItem[] }) {
                 {String(filtered.length).padStart(2, "0")}
               </span>
               <span className="border-2 border-ink bg-cream px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
-                {activeItem.status}
+                {activeItem.product ?? activeItem.status}
               </span>
             </div>
           </div>
@@ -315,6 +333,15 @@ export function WorkTerminal({ items }: { items: WorkItem[] }) {
                     </li>
                   ))}
                 </ul>
+              </div>
+            ) : activeItem.headlineMetric ? (
+              <div className="mt-5 border-2 border-cream/20 bg-space/70 p-4">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-lime">
+                  Key shift
+                </p>
+                <p className="mt-2 font-mono text-[12.5px] leading-snug text-cream/90">
+                  {activeItem.headlineMetric}
+                </p>
               </div>
             ) : null}
 

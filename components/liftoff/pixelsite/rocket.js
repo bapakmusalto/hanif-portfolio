@@ -1,6 +1,39 @@
 // Made with MetalForge — https://metalforge.xyz (free edition). Please keep this credit, or link back to MetalForge from your site.
 import { Air } from './air.js';
 import { h2, lum, mix } from './tone.js';
+const LED_FONT = {
+    T: ['111', '010', '010', '010', '010'],
+    '-': ['000', '000', '111', '000', '000'],
+    '+': ['000', '010', '111', '010', '000'],
+    '0': ['111', '101', '101', '101', '111'],
+    '1': ['010', '110', '010', '010', '111'],
+    '2': ['111', '001', '111', '100', '111'],
+    '3': ['111', '001', '111', '001', '111'],
+    '4': ['101', '101', '111', '001', '001'],
+    '5': ['111', '100', '111', '001', '111'],
+    '6': ['111', '100', '111', '101', '111'],
+    '7': ['111', '001', '001', '001', '001'],
+    '8': ['111', '101', '111', '101', '111'],
+    '9': ['111', '101', '111', '001', '111'],
+    S: ['111', '100', '111', '001', '111'],
+    B: ['110', '101', '110', '101', '110'],
+    Y: ['101', '101', '010', '010', '010'],
+};
+function towerCountdownText(phase, s, K) {
+    if (phase === 'count')
+        return `T-0${Math.max(1, Math.ceil(K('countdown') - s))}`;
+    if (phase === 'burn') {
+        const sec = Math.min(99, Math.floor(s));
+        return `T+${sec < 10 ? '0' : ''}${sec}`;
+    }
+    if (phase === 'gone' || phase === 'rise')
+        return 'STBY';
+    const rem = K('auto')
+        ? Math.max(1, Math.ceil(K('wait') - s + K('countdown')))
+        : Math.ceil(K('countdown'));
+    const clamped = Math.min(99, rem);
+    return `T-${clamped < 10 ? '0' : ''}${clamped}`;
+}
 const B = (s) => '...k' + s + 'k...';
 const F = (l, s, r) => l + 'k' + s + 'k' + r;
 const PAINT = [
@@ -449,6 +482,62 @@ export const rocket = (w) => {
                 pt.cell(I.steel, t0 + 2, cy, 0.45);
             pt.cell(w.t % 1.4 < 0.2 ? 'accent' : I.steelDk, t0 + 2, jy - 7);
             pt.fill(g);
+
+            // LED countdown sign bolted directly onto the launch tower
+            const ledY = T0 + 10;
+            const ledX = t0 + 1;
+            const bx = Math.round(w.x0 + ledX * P);
+            const by = Math.round(w.y0 + ledY * P);
+            const dot = Math.max(1, Math.round(P * 0.42));
+            const text = towerCountdownText(phase, since(), K);
+            const chars = text.split('');
+            const textW = chars.length * 4 * dot - dot;
+            const textH = 5 * dot;
+            const padX = Math.max(3, Math.round(P * 0.65));
+            const padY = Math.max(3, Math.round(P * 0.55));
+            const boxW = textW + padX * 2;
+            const boxH = textH + padY * 2;
+            const border = Math.max(1, Math.round(P * 0.25));
+
+            // Steel mounting struts connecting sign to tower truss
+            g.fillStyle = I.steelDk;
+            g.fillRect(bx - Math.round(P * 0.8), by + Math.round(boxH * 0.25), Math.round(P * 0.8), Math.max(2, Math.round(P * 0.35)));
+            g.fillRect(bx - Math.round(P * 0.8), by + Math.round(boxH * 0.68), Math.round(P * 0.8), Math.max(2, Math.round(P * 0.35)));
+
+            // Outer steel bezel & dark LED matrix housing
+            g.fillStyle = I.steelDk;
+            g.fillRect(bx - border, by - border, boxW + border * 2, boxH + border * 2);
+            g.fillStyle = '#111217';
+            g.fillRect(bx, by, boxW, boxH);
+
+            // Subtle unlit LED matrix dots
+            g.fillStyle = 'rgba(255, 255, 255, 0.05)';
+            for (let ry = 0; ry < 5; ry++) {
+                for (let rx = 0; rx < chars.length * 4 - 1; rx++) {
+                    g.fillRect(bx + padX + rx * dot, by + padY + ry * dot, Math.max(1, dot - 1), Math.max(1, dot - 1));
+                }
+            }
+
+            // Lit LED bitmap digits (amber/red during final countdown & burn, lime on standby/pad)
+            const hot = phase === 'count' || phase === 'burn';
+            const ledCol = hot ? '#ff5a26' : '#d7ff69';
+            g.save();
+            g.fillStyle = ledCol;
+            g.shadowColor = ledCol;
+            g.shadowBlur = Math.max(4, P * 0.9);
+            chars.forEach((ch, ci) => {
+                const glyph = LED_FONT[ch];
+                if (!glyph) return;
+                const gx = bx + padX + ci * 4 * dot;
+                for (let ry = 0; ry < 5; ry++) {
+                    for (let rx = 0; rx < 3; rx++) {
+                        if (glyph[ry][rx] === '1') {
+                            g.fillRect(gx + rx * dot, by + padY + ry * dot, Math.max(1, dot - 0.5), Math.max(1, dot - 0.5));
+                        }
+                    }
+                }
+            });
+            g.restore();
         },
         draw(g) {
             const I = ink(), g0 = G(), d0 = D(), r0 = rc(), t0 = tc(), s = since();
@@ -640,10 +729,14 @@ export const rocket = (w) => {
             if (phase === 'count')
                 return `T-${Math.max(1, Math.ceil(K('countdown') - s))}`;
             if (phase === 'burn')
-                return `Liftoff +${Math.floor(s)}s`;
+                return `T+${Math.floor(s)}s`;
             if (phase === 'gone' || phase === 'rise')
-                return `${launches} launched · next one rising`;
-            return launches ? `${launches} launched · ready on the pad` : 'Ready on the pad';
+                return 'STANDBY';
+            if (K('auto')) {
+                const rem = Math.max(1, Math.ceil(K('wait') - s + K('countdown')));
+                return `T-${rem}`;
+            }
+            return `T-${Math.ceil(K('countdown'))}`;
         },
     };
 };

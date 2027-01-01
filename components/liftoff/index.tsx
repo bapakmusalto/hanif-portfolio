@@ -19,15 +19,15 @@ const WORDS = {
   text: site.description,
   primary: { label: "View work", href: "/work" },
   secondary: { label: "About me", href: "/about" },
-  waiting: "Ready on the pad",
-  hint: "click to launch",
+  waiting: "T-10",
+  hint: "",
 };
 
 const SETTINGS = {
   appearance: "light",
   cell: 8,
   gap: 0,
-  chip: true,
+  chip: false,
   speed: 0.9,
   hand: 1,
   auto: true,

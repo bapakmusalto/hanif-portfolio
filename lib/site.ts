@@ -27,11 +27,11 @@ export const highlights = [
   {
     value: "5",
     label: "Product surfaces",
-    detail: "Web admin, mobile apps, public web",
+    detail: "Web admin, mobile apps, public & creator web",
   },
   {
     value: "2-wk",
     label: "Sprint cadence",
-    detail: "Discovery, PRDs, UI flows, release",
+    detail: "2-engineer squads — discovery to ship",
   },
 ] as const;

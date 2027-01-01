@@ -1,0 +1,88 @@
+---
+title: "Churn Request & Billing Guardrails"
+summary: "Moving talent offboarding and replacements out of informal WhatsApp threads into a 3-surface workflow where unpaid invoices hard-block execution."
+role: "Associate Product Manager"
+timeline: "Q3 – Q4 2026"
+team: "2 engineers, 1 designer, ops & finance"
+surface: "Web Admin, Mitra Komtim App, Super App (UI/UX)"
+status: "Ongoing"
+product: "Komtim"
+tier: "flagship"
+tags: ["B2B", "Billing guardrails", "Cross-surface", "Mobile"]
+stack: ["Figma", "PRD & Gherkin", "Notion"]
+featured: true
+published: false
+order: 4
+coverLabel: "Churn Gate"
+icon: "gear"
+accent: "#ffb37a"
+headlineMetric: "WhatsApp offboarding → 4-step invoice-gated execution across 3 surfaces"
+metrics:
+  - label: "Request visibility"
+    before: "Untracked WhatsApp chats"
+    after: "Structured 4-step execution & audit log"
+  - label: "Unpaid invoice protection"
+    before: "Manual finance follow-up"
+    after: "Hard-blocked execution (auto-bypass if Paid)"
+  - label: "Cross-surface ownership"
+    before: "Blurred between ops & partners"
+    after: "TL submits · Admin executes · Partner monitors"
+  - label: "Execution coverage"
+    before: ""
+    after: "Off Talent · Ganti Talent · Ganti Partner"
+---
+
+## Context
+
+In a B2B staffing product, offboarding or replacing talent is never just a status toggle — it sits directly at the intersection of client retention, prorated invoicing, and legal assignment letters (SK).
+
+Previously, those negotiations and handoffs lived almost entirely inside WhatsApp threads between partners, Talent Leads (TLs), and ops admins. By the time a change reached billing or Web Admin, context was fragmented and prorated invoices were easy to miss.
+
+## The problem
+
+- **No central visibility.** Ops admins couldn't see active offboarding or replacement requests in one place, track resolution time, or spot overdue steps.
+- **Billing leakage risk.** Unassigning or replacing talent before the prorated invoice was published and paid created reconciliation headaches for Finance.
+- **Blurred authority across roles.** It wasn't clear inside the system who could initiate a request, who could cancel it, and what partners should see while a request was in flight.
+
+## Constraints
+
+- **Human retention still matters.** Partners negotiating an offboarding need a direct conversation with their Talent Lead — turning that moment into a cold self-service "Cancel Talent" form would hurt retention.
+- **External bank transfers exist.** Invoice payments aren't always auto-tracked in-app, so admins need a safe way to link already-published invoices and reflect Paid status cleanly.
+- **Strict product boundary on the Partner Super App.** My ownership on the partner-facing Komtim App / Super App is strictly limited to UI/UX flows and PRD concept specs; engineering delivery sits outside our squad.
+- **Compatibility with Kelola Partner.** Final execution had to reuse the event-driven SK generation pipeline from [Kelola Partner Revamp](/work/komtim-kelola-partner) rather than inventing a second unassign path.
+
+## Options & decision
+
+The sharpest design debate was whether partners should submit churn requests directly inside the Super App.
+
+<Callout title="Why partners don't submit churn in-app" tone="lime">
+  **Submission is strictly TL-only inside Mitra Komtim App.** On the partner-facing Super App, the "Request Change" button stays a WhatsApp CTA to the partner's assigned Talent Lead, while the app itself gives clean read-only status visibility (hiding internal invoice and admin notes). That keeps retention conversations human while eliminating blind spots once a request enters execution.
+</Callout>
+
+## How it works
+
+<FlowSteps title="4-step Web Admin execution pipeline">
+  <Step num="01" label="Approve request" detail="Admin confirms the TL-submitted request is final and locks Step 1 before billing begins." />
+  <Step num="02" label="Link published invoice" detail="Drawer validates on-blur that the invoice exists, is Published, and belongs to the exact partner before linking." />
+  <Step num="03" label="Payment gate" detail="Locks execution until payment is confirmed. If the linked invoice is already Paid, Step 3 auto-bypasses straight to Step 4." />
+  <Step num="04" label="Execute & generate SK" detail="Runs Off Talent unassign or opens the Ganti Talent / Ganti Partner drawer with live SK preview, then marks the request complete." />
+</FlowSteps>
+
+<RuleGrid title="Commercial & operational guardrails">
+  <Rule title="Unpaid invoice = hard block" detail="Off Talent and Ganti Talent execution remain strictly disabled until the linked prorated invoice is Paid — never a soft warning to click past." />
+  <Rule title="1 active request cap & H+7 notice" detail="Limits submissions to 1 active request per talent-partner pair and respects notice-period rules captured at TL intake." />
+  <Rule title="Admin-only pre-invoice cancel" detail="Only Web Admin can cancel a request, and strictly before an invoice is linked — Talent Leads cannot retract submitted requests." />
+  <Rule title="On-blur partner ownership check" detail="Prevents accidentally linking another client's invoice number or an unpublished draft invoice to an active churn request." />
+</RuleGrid>
+
+## Outcome & current status
+
+**Scoped & queued in active delivery (Ongoing).** Both the Web Admin and Mitra Komtim App PRDs are aligned with the event-driven SK pipeline, complete with invoice validation states, confirm modals, and partner-facing read-only monitoring concepts for the Super App UI/UX team.
+
+Once live, success will be tracked through resolution time visibility, zero uninvoiced offboardings, and full traceability across Off Talent, Ganti Talent, and Ganti Partner actions.
+
+## Takeaways
+
+**What worked well.** Separating *negotiation* (human, WhatsApp) from *execution* (structured, invoice-gated system workflow). It respected how the business actually retains partners instead of forcing every conversation into a form.
+
+**What I'd do differently.** Define the "already Paid manual transfer" bypass in the very first draft. Real-world ops teams often link invoices that were settled offline, and handling that auto-bypass explicitly saved a clunky workaround later.

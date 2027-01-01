@@ -52,7 +52,7 @@ export function Keys({ primary, secondary }) {
 export const Chip = ({ text, hint }) => (<div className="pxs-chip">
     <span className="pxs-dot"/>
     <span>{text}</span>
-    <span className="pxs-hint">{hint}</span>
+    {hint ? <span className="pxs-hint">{hint}</span> : null}
   </div>);
 export function useSite(site, props) {
     useInsertionEffect(ensureStyle, []);

@@ -191,6 +191,9 @@ export const PIXEL_ICON_KEYS = Object.keys(PIXEL_ICONS);
 const SLUG_DEFAULT_ICON: Record<string, string> = {
   "komtim-kelola-partner": "person",
   "komlabs-kelola-creator-merge": "merge",
+  "komlabs-multi-platform-expansion": "flask",
+  "komtim-churn-request-billing": "gear",
+  "komtim-overtime-approval-engine": "mobile",
   "komtim-by-komerce": "window",
   "komlabs-by-komerce": "flask",
   "nescafe-outlet-franchise": "cup",

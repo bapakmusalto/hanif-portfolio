@@ -29,18 +29,23 @@ const workPayloadSchema = z.object({
   tags: z.array(z.string().trim().min(1)).default([]),
   stack: z.array(z.string().trim().min(1)).default([]),
   featured: z.boolean().default(false),
+  published: z.boolean().default(true),
   order: z.coerce.number().int().min(1).max(999).default(99),
   cover: z.string().trim().optional(),
   coverLabel: z.string().trim().optional(),
   icon: z.string().trim().optional(),
+  product: z.string().trim().optional(),
+  tier: z.enum(["flagship", "supporting", "concept"]).optional(),
+  headlineMetric: z.string().trim().optional(),
+  accent: z.string().trim().optional(),
   draftNote: z.string().trim().optional(),
   externalUrl: z.string().trim().optional(),
   metrics: z
     .array(
       z.object({
         label: z.string().trim().min(1),
-        before: z.string().trim().default("—"),
-        after: z.string().trim().default("—"),
+        before: z.string().trim().default(""),
+        after: z.string().trim().default(""),
         note: z.string().trim().optional(),
       }),
     )
@@ -87,19 +92,24 @@ export async function POST(request: Request) {
       tags: meta.tags,
       stack: meta.stack,
       featured: meta.featured,
+      published: meta.published,
       order: meta.order,
     };
     if (meta.cover) frontmatter.cover = meta.cover;
     if (meta.coverLabel) frontmatter.coverLabel = meta.coverLabel;
     if (meta.icon) frontmatter.icon = meta.icon;
+    if (meta.product) frontmatter.product = meta.product;
+    if (meta.tier) frontmatter.tier = meta.tier;
+    if (meta.headlineMetric) frontmatter.headlineMetric = meta.headlineMetric;
+    if (meta.accent) frontmatter.accent = meta.accent;
     if (meta.draftNote) frontmatter.draftNote = meta.draftNote;
     if (meta.externalUrl) frontmatter.externalUrl = meta.externalUrl;
     if (meta.metrics.length > 0) {
       frontmatter.metrics = meta.metrics.map((m) => {
         const row: Record<string, string> = {
           label: m.label,
-          before: m.before || "—",
-          after: m.after || "—",
+          before: m.before ?? "",
+          after: m.after ?? "",
         };
         if (m.note) row.note = m.note;
         return row;

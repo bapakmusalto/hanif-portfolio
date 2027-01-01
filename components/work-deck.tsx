@@ -12,6 +12,10 @@ export type DeckItem = {
   status: string;
   surface: string;
   icon?: string;
+  product?: string;
+  headlineMetric?: string;
+  accent?: string;
+  coverLabel?: string;
 };
 
 const accents = ["#ffb37a", "#a8a6f5", "#d7ff69", "#8ed1f5"];
@@ -83,7 +87,7 @@ export function WorkDeck({ items }: { items: DeckItem[] }) {
           {items.map((item, index) => {
             const offset = (index - active + total) % total;
             const top = offset === 0;
-            const accent = accents[index % accents.length];
+            const accent = item.accent ?? accents[index % accents.length];
 
             return (
               <div
@@ -134,12 +138,13 @@ export function WorkDeck({ items }: { items: DeckItem[] }) {
                       {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
                     </span>
                     <span className="display px-3 pb-1.5 text-4xl leading-none text-ink">
-                      {item.title.split(" ")[0]}
+                      {item.coverLabel ?? item.title.split(" ")[0]}
                     </span>
                   </div>
 
                   <div className="flex flex-1 flex-col gap-2 p-4">
                     <p className="font-mono text-[11px] uppercase tracking-wider text-ink-mute">
+                      {item.product ? `${item.product} · ` : ""}
                       {item.status} · {item.surface}
                     </p>
                     <h3 className="display text-[27px] leading-[1.05] text-ink">
@@ -148,6 +153,11 @@ export function WorkDeck({ items }: { items: DeckItem[] }) {
                     <p className="line-clamp-2 text-[14px] leading-relaxed text-ink-soft">
                       {item.summary}
                     </p>
+                    {item.headlineMetric ? (
+                      <p className="line-clamp-1 border-l-2 border-ink bg-cream-deep/65 px-2.5 py-1 font-mono text-[11px] text-ink">
+                        {item.headlineMetric}
+                      </p>
+                    ) : null}
                     <span className="mt-auto flex items-center justify-between pt-2 font-mono text-[11px] uppercase tracking-wider text-ink">
                       <span className="link-underline">Read case study</span>
                       <span>→</span>
@@ -191,6 +201,7 @@ export function WorkDeck({ items }: { items: DeckItem[] }) {
                       isActive ? "text-cream/60" : "text-ink-mute"
                     }`}
                   >
+                    {item.product ? `${item.product} · ` : ""}
                     {item.status} · {item.surface}
                   </span>
                 </span>

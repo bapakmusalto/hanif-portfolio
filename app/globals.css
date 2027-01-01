@@ -362,29 +362,11 @@ html.reveal-ready [data-reveal][data-reveal-in] {
     font-size: 11px;
   }
 
-  .pxs.pxs-liftoff.hanif-liftoff .pxs-chip {
-    left: 12px;
-    right: auto;
-    bottom: 22px;
-    top: auto;
-    transform: none;
-  }
 }
 
 @media (max-width: 720px) {
   .pxs.hanif-liftoff {
     height: clamp(660px, 82svh, 760px) !important;
-  }
-}
-
-@media (pointer: coarse) {
-  .pxs.hanif-liftoff .pxs-hint {
-    font-size: 0;
-  }
-
-  .pxs.hanif-liftoff .pxs-hint::after {
-    content: "tap to launch";
-    font-size: 11px;
   }
 }
 
@@ -408,11 +390,7 @@ html.reveal-ready [data-reveal][data-reveal-in] {
 }
 
 .pxs.pxs-liftoff.hanif-liftoff .pxs-chip {
-  border-radius: 0;
-  font-family: var(--font-vt), monospace;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -34,9 +34,14 @@ type WorkDraft = {
   tagsText: string;
   stackText: string;
   featured: boolean;
+  published: boolean;
   order: number;
   coverLabel: string;
   icon: string;
+  product: string;
+  tier: "" | "flagship" | "supporting" | "concept";
+  headlineMetric: string;
+  accent: string;
   externalUrl: string;
   metrics: Array<{ label: string; before: string; after: string; note: string }>;
   content: string;
@@ -56,9 +61,14 @@ function toDraft(item: CaseStudyMeta): WorkDraft {
     tagsText: item.tags.join(", "),
     stackText: item.stack.join(", "),
     featured: item.featured,
+    published: item.published,
     order: item.order,
     coverLabel: item.coverLabel ?? "",
     icon: resolveIconKey(item.slug, item.icon),
+    product: item.product ?? "",
+    tier: item.tier ?? "",
+    headlineMetric: item.headlineMetric ?? "",
+    accent: item.accent ?? "",
     externalUrl: item.externalUrl ?? "",
     metrics: item.metrics.map((m) => ({
       label: m.label,
@@ -76,20 +86,26 @@ function emptyDraft(nextOrder: number): WorkDraft {
     isNew: true,
     title: "",
     summary: "",
-    role: "Product Manager",
+    role: "Associate Product Manager",
     timeline: "2026",
     team: "",
     surface: "",
     status: "Shipped",
     tagsText: "",
-    stackText: "Figma, Notion",
+    stackText: "Figma, PRD & Gherkin, Notion",
     featured: false,
+    published: false,
     order: nextOrder,
     coverLabel: "",
     icon: "window",
+    product: "Komtim",
+    tier: "flagship",
+    headlineMetric: "",
+    accent: "#d7ff69",
     externalUrl: "",
     metrics: [],
-    content: "## Context\n\n## The problem\n\n## Decision\n\n## Outcome\n",
+    content:
+      "## Context\n\n## The problem\n\n## Constraints\n\n## Options & decision\n\n## How it works\n\n## Outcome\n\n## Takeaways\n",
   };
 }
 
@@ -212,16 +228,21 @@ export function AdminShell({
         .map((t) => t.trim())
         .filter(Boolean),
       featured: draft.featured,
+      published: draft.published,
       order: Number(draft.order) || 99,
       coverLabel: draft.coverLabel || undefined,
       icon: draft.icon || undefined,
+      product: draft.product.trim() || undefined,
+      tier: draft.tier || undefined,
+      headlineMetric: draft.headlineMetric.trim() || undefined,
+      accent: draft.accent.trim() || undefined,
       externalUrl: draft.externalUrl || undefined,
       metrics: draft.metrics
         .filter((m) => m.label.trim())
         .map((m) => ({
           label: m.label.trim(),
-          before: m.before.trim() || "—",
-          after: m.after.trim() || "—",
+          before: m.before.trim(),
+          after: m.after.trim(),
           note: m.note.trim() || undefined,
         })),
       content: draft.content,
@@ -547,11 +568,24 @@ export function AdminShell({
                           {item.title}
                         </span>
                         <span
-                          className={`mt-1 block font-mono text-[11px] uppercase tracking-wider ${
+                          className={`mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider ${
                             selected ? "text-lime" : "text-ink-mute"
                           }`}
                         >
-                          #{item.order} · {item.status}
+                          <span>
+                            #{item.order} · {item.status}
+                          </span>
+                          {!item.published ? (
+                            <span
+                              className={`border px-1.5 py-0.5 text-[9px] font-bold leading-none ${
+                                selected
+                                  ? "border-lime text-lime"
+                                  : "border-orange-deep bg-orange/15 text-orange-ink"
+                              }`}
+                            >
+                              Draft
+                            </span>
+                          ) : null}
                         </span>
                       </span>
                     </button>
@@ -663,7 +697,18 @@ export function AdminShell({
                 />
               </div>
 
-              <div className="flex items-end pb-2">
+              <div className="flex flex-wrap items-end gap-4 pb-2">
+                <label className="flex cursor-pointer items-center gap-2 font-mono text-[12px] uppercase tracking-wider text-ink">
+                  <input
+                    type="checkbox"
+                    checked={draft.published}
+                    onChange={(e) =>
+                      setDraft((d) => ({ ...d, published: e.target.checked }))
+                    }
+                    className="size-4 accent-ink"
+                  />
+                  Published
+                </label>
                 <label className="flex cursor-pointer items-center gap-2 font-mono text-[12px] uppercase tracking-wider text-ink">
                   <input
                     type="checkbox"
@@ -673,7 +718,7 @@ export function AdminShell({
                     }
                     className="size-4 accent-ink"
                   />
-                  Featured project
+                  Featured
                 </label>
               </div>
             </div>
@@ -748,6 +793,66 @@ export function AdminShell({
                 />
               </div>
               <div>
+                <label className={labelCls}>Product</label>
+                <input
+                  type="text"
+                  list="product-options"
+                  value={draft.product}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, product: e.target.value }))
+                  }
+                  placeholder="Komtim, Komlabs, Concept"
+                  className={inputCls}
+                />
+                <datalist id="product-options">
+                  <option value="Komtim" />
+                  <option value="Komlabs" />
+                  <option value="Concept" />
+                </datalist>
+              </div>
+              <div>
+                <label className={labelCls}>Tier</label>
+                <select
+                  value={draft.tier}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      tier: e.target.value as WorkDraft["tier"],
+                    }))
+                  }
+                  className={inputCls}
+                >
+                  <option value="">Auto</option>
+                  <option value="flagship">Flagship</option>
+                  <option value="supporting">Supporting</option>
+                  <option value="concept">Concept</option>
+                </select>
+              </div>
+              <div>
+                <label className={labelCls}>Key shift (1-line card summary)</label>
+                <input
+                  type="text"
+                  value={draft.headlineMetric}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, headlineMetric: e.target.value }))
+                  }
+                  placeholder="Manual SKs → Auto-generated per event"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Banner accent (hex)</label>
+                <input
+                  type="text"
+                  value={draft.accent}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, accent: e.target.value }))
+                  }
+                  placeholder="#d7ff69"
+                  className={inputCls}
+                />
+              </div>
+              <div>
                 <label className={labelCls}>Cover label (short word)</label>
                 <input
                   type="text"
@@ -811,7 +916,7 @@ export function AdminShell({
                       ...d,
                       metrics: [
                         ...d.metrics,
-                        { label: "", before: "—", after: "", note: "" },
+                        { label: "", before: "", after: "", note: "" },
                       ],
                     }))
                   }

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { aboutSchema, getAbout, type AboutData } from "@/lib/about";
-import { getWork, parseWorkMdx, type CaseStudyMeta } from "@/lib/content";
+import { getAllWork, parseWorkMdx, type CaseStudyMeta } from "@/lib/content";
 
 export type StorageMode = {
   mode: "github" | "local";
@@ -85,7 +85,7 @@ async function getGitHubFile(
 export async function listCmsWorkItems(): Promise<CaseStudyMeta[]> {
   const gh = getGitHubConfig();
   if (!gh) {
-    return getWork();
+    return getAllWork();
   }
 
   const dirUrl = `https://api.github.com/repos/${gh.repo}/contents/content/work?ref=${encodeURIComponent(gh.branch)}`;

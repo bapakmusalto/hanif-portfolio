@@ -1,0 +1,46 @@
+[
+  {
+    "id": "komtim-push-notif-presensi",
+    "title": "Dynamic Attendance Push Notifications",
+    "product": "Komtim",
+    "status": "Shipped",
+    "surface": "Staff Mobile App",
+    "quarter": "Q2 2026",
+    "oneLiner": "Shift-aware check-in and check-out reminders with real-time suppression.",
+    "detail": "Resolves each user's effective work schedule dynamically from individual shift overrides down to role defaults, firing timely pre- and post-shift reminders. Automatically suppresses follow-up pings once attendance is logged and exempts approved leave.",
+    "tags": ["Mobile", "Scheduling", "Notifications"]
+  },
+  {
+    "id": "komlabs-public-campaign-hub",
+    "title": "Public Creator Registration & Campaign Hub",
+    "product": "Komlabs",
+    "status": "Shipped",
+    "surface": "Public Creator Web",
+    "quarter": "Q2 2026",
+    "oneLiner": "Multi-step creator onboarding wizard and searchable campaign discovery hub.",
+    "detail": "Shipped a 3-step creator registration flow with strict field validation alongside a public campaign hub supporting status tabs, category/type filtering, sorting, and campaign detail views.",
+    "tags": ["Public web", "Onboarding", "Discovery"]
+  },
+  {
+    "id": "komtim-landing-page-refinements",
+    "title": "Service Landing Page & Commission Clarity",
+    "product": "Komtim",
+    "status": "Shipped",
+    "surface": "Public Web",
+    "quarter": "Q2 2026",
+    "oneLiner": "Restructured value-proposition sections and service scope copy for prospective partners.",
+    "detail": "Refined key landing page sections for marketplace admin and advertiser services to clarify how each role works, reduce pre-inquiry confusion, and align visual hierarchy with partner expectations.",
+    "tags": ["Public web", "Copy & UX", "Conversion"]
+  },
+  {
+    "id": "komtim-invoice-layout-standardization",
+    "title": "Invoice Document & Numbering Standardization",
+    "product": "Komtim",
+    "status": "Shipped",
+    "surface": "Internal Web Admin",
+    "quarter": "Q2 2026",
+    "oneLiner": "Unified invoice numbering, line-item formatting, and signature blocks in admin.",
+    "detail": "Standardized generated invoice documents so numbering, line-item summaries, and official sign-off blocks render consistently without manual post-export edits.",
+    "tags": ["Admin tooling", "Documents", "Operations"]
+  }
+]

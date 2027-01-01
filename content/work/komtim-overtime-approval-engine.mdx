@@ -1,0 +1,86 @@
+---
+title: "Multi-Role Overtime Approval Engine"
+summary: "A 3-role overtime workflow for Mitra Komtim App with configurable per-division approval chains, pre-submission self-approval blocks, and payroll-ready exports."
+role: "Associate Product Manager"
+timeline: "Q3 – Q4 2026"
+team: "2 engineers, 1 designer, HR & finance"
+surface: "Mitra Komtim App (3 roles)"
+status: "Ongoing"
+product: "Komtim"
+tier: "flagship"
+tags: ["RBAC", "Workflow engine", "Mobile", "HR & Payroll"]
+stack: ["Figma", "PRD & Gherkin", "Notion"]
+featured: false
+published: false
+order: 5
+coverLabel: "Overtime"
+icon: "mobile"
+accent: "#ffd23f"
+headlineMetric: "Ad-hoc overtime sign-offs → Configurable N-level chains & self-approval hard block"
+metrics:
+  - label: "Approval routing"
+    before: "Manual chat sign-offs"
+    after: "Configurable N-level chains + Global Final Approver"
+  - label: "Self-approval risk"
+    before: "Caught late or overlooked"
+    after: "Hard-blocked before form submission"
+  - label: "Payroll handoff"
+    before: "Manual monthly recap"
+    after: "Approved-only .xlsx export with date presets"
+---
+
+## Context
+
+Komerce staff and Talent Leads across multiple divisions log overtime through **Mitra Komtim App**. Different divisions have different reporting lines, yet every overtime claim eventually has to pass one central HR & Finance final approval before entering monthly payroll.
+
+Without a single configurable approval engine, requests moved through inconsistent paths and payroll teams spent time reconciling ad-hoc approvals at month end.
+
+## The problem
+
+- **Rigid vs. messy approval lines.** Hardcoding a single 1-step or 2-step chain wouldn't fit every division, while informal approvals lacked traceability.
+- **Self-approval edge cases.** When a manager or final approver submitted their own overtime, naive chains either allowed them to approve themselves or broke silently mid-flow.
+- **Noisy payroll exports.** Mixing pending, rejected, and approved claims in raw exports increased the risk of paying unapproved overtime.
+
+## Constraints
+
+- **Three distinct personas in one mobile app.** The workflow had to serve Submitters, Approvers, and Admin/HR cleanly with strict role separation — Admin monitors and configures chains, but cannot approve or reject claims.
+- **In-flight safety.** Divisions reorganize over time, so updating an approval chain could never corrupt or reset overtime requests already moving through approval.
+- **Payroll-grade evidence.** HR required verifiable photo evidence and unambiguous same-day time boundaries for accurate payouts.
+
+## Options & decision
+
+The most important edge case was **how to handle self-approval conflicts** (when a submitter also sits inside their own division's chain or holds the Global Final Approver role):
+
+| Option | Behavior | Trade-off |
+| --- | --- | --- |
+| A. Auto-skip the conflicting approver | Silently bypass the submitter's level in the chain | Faster, but risks skipping oversight unintentionally |
+| B. Catch at approval step | Let the user submit, then block them when approving | Wastes time and leaves stuck requests sitting in queues |
+| C. Pre-form hard block + manual Admin override | Block submission before the form opens until Admin assigns an explicit override | Slight friction once per edge-case staff, zero silent bypasses |
+
+We chose **Option C**. Detecting the conflict *at form entry* prevents stuck tickets and forces an intentional, auditable override decision from Admin.
+
+## How it works
+
+<FlowSteps title="3-role overtime lifecycle">
+  <Step num="01" label="Submitter files claim" detail="Checks chain eligibility first (blocking self-approval conflicts), enforces same-day boundaries, and requires 2–5 photo proofs." />
+  <Step num="02" label="Division N-level chain" detail="Routes sequentially through the division's configured approvers (with per-individual overrides taking precedence)." />
+  <Step num="03" label="Global Final Approver" detail="Automatically appends one global HR & Finance final gate to the tail of every division chain without manual duplication." />
+  <Step num="04" label="Admin & payroll export" detail="Read-only monitoring across all divisions plus an Approved-only .xlsx export with date-range presets and dual-month picker." />
+</FlowSteps>
+
+<RuleGrid title="Core RBAC & validation rules">
+  <Rule title="Pre-form self-approval block" detail="If a staff member is an approver in their own chain or the Global Final Approver, submission is blocked completely until Admin sets an override." />
+  <Rule title="Non-retroactive chain updates" detail="Editing division chains, the Global Final Approver, or individual overrides applies only to new submissions — in-flight claims keep their original route." />
+  <Rule title="Empty chain guard" detail="If Admin clears Level 1 of a division, new requests from that division pause cleanly until at least one active approver level is restored." />
+  <Rule title="Strict evidence & payroll filter" detail="Every claim requires 2–5 photo proofs, same-day midnight caps, and payroll .xlsx exports include strictly Approved-final claims." />
+</RuleGrid>
+
+## Outcome & current status
+
+**Scoped & drafted across 3 linked role PRDs (Ongoing).** Splitting the specification into Submitter, Approver, and Admin/HR documents kept permission boundaries crystal clear and prevented UI bleed across roles.
+
+## Takeaways
+
+**What worked well.** Treating the Global Final Approver as an automatic tail on every division chain. Admin configures it once instead of repeating it across every division table, and changing it respects in-flight approvals automatically.
+
+**What's still open.** Keeping an eye on how often individual overrides get used once live — if one pattern repeats frequently across divisions, that signals a cleaner role-based rule for a future iteration.

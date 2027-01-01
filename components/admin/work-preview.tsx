@@ -184,6 +184,34 @@ function renderMarkdown(source: string): ReactNode[] {
       continue;
     }
 
+    // Custom MDX visual blocks preview stub
+    const mdxMatch = /^<(Callout|FlowSteps|BeforeAfter|RuleGrid|Artifact)\b([^>]*)/.exec(
+      line.trim(),
+    );
+    if (mdxMatch) {
+      const tagName = mdxMatch[1];
+      const selfClosing = line.trim().endsWith("/>");
+      let attrChunk = mdxMatch[2];
+      while (!selfClosing && i + 1 < lines.length && !lines[i].includes(`</${tagName}>`)) {
+        i++;
+        attrChunk += ` ${lines[i]}`;
+      }
+      const titleMatch = /(?:title|label)="([^"]+)"/.exec(attrChunk);
+      blocks.push(
+        <div
+          key={key++}
+          className="not-prose my-5 border-2 border-dashed border-ink/40 bg-cream-deep/45 px-4 py-3 font-mono text-[12px] text-ink-soft"
+        >
+          <span className="font-bold uppercase tracking-wider text-ink">
+            [{tagName}]
+          </span>
+          {titleMatch ? ` — ${titleMatch[1]}` : ""}
+        </div>,
+      );
+      i++;
+      continue;
+    }
+
     // Paragraph (collect consecutive text lines)
     const para: string[] = [];
     while (
@@ -193,7 +221,10 @@ function renderMarkdown(source: string): ReactNode[] {
       !lines[i].startsWith("> ") &&
       !lines[i].startsWith("|") &&
       !/^[-*]\s+/.test(lines[i]) &&
-      !/^\d+\.\s+/.test(lines[i])
+      !/^\d+\.\s+/.test(lines[i]) &&
+      !/^<(Callout|FlowSteps|BeforeAfter|RuleGrid|Artifact)\b/.test(
+        lines[i].trim(),
+      )
     ) {
       para.push(lines[i].trim());
       i++;
@@ -214,7 +245,8 @@ export function WorkPreview({ item, saving, onBack, onConfirmSave }: Props) {
             Preview
           </span>
           <p className="font-mono text-[12px] uppercase tracking-wider text-ink">
-            /work/{item.slug || "untitled"} — unsaved draft
+            /work/{item.slug || "untitled"} —{" "}
+            {item.published ? "published" : "draft (hidden from public)"}
           </p>
         </div>
 

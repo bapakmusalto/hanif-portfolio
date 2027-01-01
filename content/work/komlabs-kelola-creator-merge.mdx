@@ -1,71 +1,78 @@
 ---
 title: "Kelola Creator Merge"
-summary: "Designed a safer way for Komlabs admins to merge duplicate and cross-platform creator records — showing field conflicts and cascaded data up front before anything changes."
+summary: "Designed a safer way for Komlabs admins to merge duplicate creator records — showing field conflicts, account unions, and active-campaign blocks before anything changes."
 role: "Associate Product Manager"
 timeline: "Q2 2026"
 team: "2 engineers, 1 designer"
-surface: "Komlabs Web Admin"
+surface: "Internal Web Admin"
 status: "Shipped"
+product: "Komlabs"
+tier: "flagship"
 tags: ["Data integrity", "Admin tooling", "Risk"]
-stack: ["Figma", "KPI-MCP"]
+stack: ["Figma", "PRD & Gherkin", "Notion"]
 featured: true
 order: 2
 coverLabel: "Merge"
-draftNote: "Duplicate count resolved is still blank. Pull the number from the data team before publishing."
+icon: "merge"
+accent: "#a8a6f5"
+headlineMetric: "Blind last-write-wins merges → 4-step conflict preview with active-campaign block"
 metrics:
   - label: "Merge safety"
     before: "Blind, last-write-wins"
-    after: "Conflict preview + explicit cascade"
-  - label: "Duplicates resolved"
-    before: "—"
-    after: "—"
-    note: "Needs confirmed numbers from the data team before publishing."
+    after: "4-step conflict preview + cascade summary"
+  - label: "Active-campaign protection"
+    before: "Unchecked"
+    after: "Hard-blocked if both share an Ongoing campaign"
+  - label: "Derived status integrity"
+    before: "At risk of manual override"
+    after: "Read-only throughout merge flow"
 ---
 
 ## Context
 
-Komlabs manages affiliate creators across **TikTok MCN/TAP and Shopee MCN**. Duplicate creator records show up regularly — a creator might register through two different campaigns, switch agencies, or end up with separate entries for their TikTok and Shopee accounts.
+Komlabs manages affiliate creators across multi-campaign programs. Duplicate creator records show up regularly — for example, when a creator registers through different entry points or ends up with separate profile entries over time.
 
-When one person is split across two records, their performance history is fragmented, and basic questions like whether a creator is active or how much GMV they've driven become unreliable.
+When one person is split across two records, their performance history is fragmented, and basic questions like whether a creator is active or how much impact they've driven become unreliable.
 
 ## The problem
 
-Merging records is easy to request and painful to undo. Merge the wrong two accounts and you lose a real creator's performance trail; leave duplicates unmerged and campaign reports double-count GMV.
+Merging records is easy to request and painful to undo. Merge the wrong two accounts and you lose a real creator's history; leave duplicates unmerged and campaign reports double-count participation.
 
-The gap wasn't the lack of a merge button — it was that **admins couldn't see what would be overwritten or moved before confirming**.
+The gap wasn't the lack of a merge button — it was that **admins couldn't see what would be overwritten, moved, or blocked before confirming**.
 
 ## Constraints
 
-- **Multi-platform accounts & independent statuses.** A single creator profile can hold a TikTok account, a Shopee account, or both, with independent metrics and membership statuses per platform.
-- **Separate MCN and TAP data models.** MCN tracks continuous weekly aggregates, while TAP is scoped to specific campaigns. Merging had to respect both without mixing them.
-- **Member Status is read-only.** Status is derived from business rules, not manually edited during a merge.
-- **Cascading changes need to be visible.** Whatever moves along with the merged profile — performance history, campaign participation, notes — had to be clear up front.
+- **Multi-account & independent statuses.** A single creator profile can hold multiple linked accounts with independent metrics and membership statuses.
+- **Separate program data models.** Continuous aggregate tracking and campaign-scoped tracking needed to stay strictly decoupled during consolidation.
+- **Member Status is read-only.** Status is derived from system rules, not manually edited during a merge.
+- **Cascading changes must be explicit.** Everything that moves with the surviving profile — performance history, campaigns, and notes — had to be clear up front.
 
-## Decision
+## How it works
 
-Instead of a simple "Confirm merge?" dialog, we designed a review-first flow:
+Instead of a simple "Confirm merge?" dialog, we designed a 4-step review-first modal that treats every merge as a high-risk operation:
 
-1. **Mandatory conflict preview.** Before anything runs, the system highlights conflicting fields — including per-platform radio choices when both records share the same platform, or cleanly combining cross-platform accounts into one profile.
-2. **Explicit cascade summary.** Admins see a clear list of related records that will move over, rather than a black-box loading state.
-3. **Member Status stays read-only** throughout the merge flow so it can't be accidentally altered.
-4. **Clear warning that merge isn't auto-reversible**, which makes the preview step worth the extra few seconds.
+<FlowSteps title="4-step review-first merge modal">
+  <Step num="01" label="Select surviving profile" detail="Admin picks which primary creator record remains active and verifies eligibility rules before proceeding." />
+  <Step num="02" label="Resolve field conflicts" detail="Conflicting profile fields are shown side-by-side with explicit radio choices — nothing silently overwrites." />
+  <Step num="03" label="Consolidate linked accounts" detail="Distinct accounts merge cleanly into one profile; colliding identifiers prompt explicit per-metric resolution." />
+  <Step num="04" label="Confirm cascade" detail="Displays every related record that will move over alongside a clear non-reversible warning before execution." />
+</FlowSteps>
 
-The trade-off was straightforward: the flow takes a few more clicks for admins who merge records often. Given how costly a bad merge is to untangle, that extra friction was worth it.
+<RuleGrid title="Locked-in safety guardrails">
+  <Rule title="Active-campaign hard block" detail="Merging is blocked if both profiles are enrolled in the same Ongoing campaign, preventing broken delivery counts." />
+  <Rule title="Member Status stays read-only" detail="Membership status is derived by rule and cannot be accidentally altered during profile consolidation." />
+  <Rule title="Program models stay isolated" detail="Continuous aggregate tracking and campaign-scoped records retain their separate structures after merge." />
+  <Rule title="Explicit non-reversibility notice" detail="Because automated rollback isn't in scope yet, admins acknowledge the exact cascade summary before confirming." />
+</RuleGrid>
 
-## Execution
-
-- Defined the conflict preview spec: which fields are compared, how same-platform vs. cross-platform conflicts are resolved, and when a merge is blocked.
-- Mapped cascade behavior across entities: performance history, campaigns, notes, and derived status.
-- Added eligibility checks so incompatible records can't be selected in the first place.
+The trade-off was deliberate: the flow takes a few extra clicks for admins who clean duplicates frequently. Given how costly a bad merge is to untangle, that friction is worth it.
 
 ## Outcome
 
-{/* Add confirmed numbers once available. */}
-
-Admins can now see exactly what will change before executing a merge, cross-platform accounts can be consolidated into one profile cleanly, and Member Status stays protected from accidental side effects.
+Admins can now inspect every conflict and cascaded record before executing a merge, linked accounts consolidate cleanly into one profile, and active Ongoing campaigns stay protected from accidental corruption.
 
 ## Takeaways
 
-**What worked well:** treating merge as a high-risk operation from the start rather than a routine CRUD action. That framing shaped the entire UI around clarity and previewing impact.
+**What worked well.** Treating merge as a high-risk operation from the start rather than a routine CRUD action. That framing shaped the entire UI around visibility and impact preview.
 
-**What's still open:** we don't yet have a reversible audit trail / rollback for completed merges. The preview step covers most of the risk today, but proper rollback logging is something we'll want to add down the line.
+**What's still open.** We don't yet have a reversible audit trail or rollback command for completed merges. The 4-step preview mitigates most risk today, but proper rollback logging remains on the backlog.

@@ -5,7 +5,8 @@ import { CtaGrid } from "@/components/cta-grid";
 import { SkyHero } from "@/components/hero/sky-hero";
 import { WorkDeck } from "@/components/work-deck";
 import { getAbout } from "@/lib/about";
-import { getWork } from "@/lib/content";
+import { getWork, resolveProduct } from "@/lib/content";
+import { getShippedLog } from "@/lib/shipped";
 import { highlights, site } from "@/lib/site";
 
 const capabilities = [
@@ -25,9 +26,13 @@ const capabilities = [
 
 export default function HomePage() {
   const work = getWork();
+  const shippedCount = getShippedLog().length;
   const experience = getAbout().experience.slice(0, 3);
   const caseStudies = work.filter((item) => item.type === "case-study");
-  const showcase = caseStudies.slice(0, 4);
+  const showcase = [
+    ...caseStudies.filter((item) => item.featured),
+    ...caseStudies.filter((item) => !item.featured),
+  ].slice(0, 4);
 
   return (
     <>
@@ -84,16 +89,18 @@ export default function HomePage() {
 
         <div className="mt-8" data-reveal>
           <WorkDeck
-            items={showcase.map(
-              ({ slug, title, summary, status, surface, icon }) => ({
-                slug,
-                title,
-                summary,
-                status,
-                surface,
-                icon,
-              }),
-            )}
+            items={showcase.map((item) => ({
+              slug: item.slug,
+              title: item.title,
+              summary: item.summary,
+              status: item.status,
+              surface: item.surface,
+              icon: item.icon,
+              product: resolveProduct(item),
+              headlineMetric: item.headlineMetric,
+              accent: item.accent,
+              coverLabel: item.coverLabel,
+            }))}
           />
         </div>
 
@@ -104,7 +111,8 @@ export default function HomePage() {
           className="group mt-5 flex items-center justify-between gap-4 border-2 border-ink bg-cream px-5 py-4 transition-colors hover:bg-ink hover:text-cream"
         >
           <span className="display text-2xl sm:text-3xl">
-            See all {caseStudies.length} projects
+            See all {caseStudies.length} case studies &amp; {shippedCount}{" "}
+            releases
           </span>
           <span className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider">
             <span className="hidden sm:inline">Full index</span>
