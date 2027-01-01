@@ -43,7 +43,7 @@ export function WorkCatalog({
     for (const entry of shippedLog) products.add(entry.product);
 
     const tabs = [
-      { id: "All", label: "All", count: items.length },
+      { id: "All", label: "All", count: flagships.length },
       ...[...products].map((product) => ({
         id: product,
         label: product,
@@ -51,33 +51,23 @@ export function WorkCatalog({
       })),
     ];
 
-    if (concepts.length > 0) {
-      tabs.push({
-        id: "Concepts",
-        label: "Concepts",
-        count: concepts.length,
-      });
-    }
-
     return tabs;
-  }, [concepts.length, flagships, items.length, shippedLog]);
+  }, [flagships, shippedLog]);
 
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
 
   const visibleFlagships = useMemo(() => {
-    if (activeFilter === "Concepts") return [];
     if (activeFilter === "All") return flagships;
     return flagships.filter((item) => item.product === activeFilter);
   }, [activeFilter, flagships]);
 
   const visibleLog = useMemo(() => {
-    if (activeFilter === "Concepts") return [];
     if (activeFilter === "All") return shippedLog;
     return shippedLog.filter((entry) => entry.product === activeFilter);
   }, [activeFilter, shippedLog]);
 
-  const showConcepts = activeFilter === "All" || activeFilter === "Concepts";
+  const showConcepts = activeFilter === "All";
 
   return (
     <div className="mt-8 space-y-16">
@@ -243,9 +233,7 @@ export function WorkCatalog({
         <section aria-labelledby="chapter-concepts">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-cream/20 pb-3">
             <div>
-              <p className="kicker text-cream-mute">
-                {activeFilter === "Concepts" ? "01" : "03"} — Concept explorations
-              </p>
+              <p className="kicker text-cream-mute">03 — Concept explorations</p>
               <h2
                 id="chapter-concepts"
                 className="display mt-1 text-3xl leading-none text-cream sm:text-4xl"
