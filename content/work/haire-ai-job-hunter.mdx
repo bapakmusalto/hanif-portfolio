@@ -1,0 +1,98 @@
+---
+title: "Haire — AI Job Discovery & Cold Outreach"
+summary: "Built a single-page AI job discovery and recruiter outreach web app that turns a LinkedIn URL or PDF CV into match scores, skill-gap breakdowns, and bilingual cold outreach drafts."
+role: "Product Manager & Full-Stack Builder"
+timeline: "2026"
+team: "Solo"
+surface: "Web App (Next.js)"
+status: "Shipped"
+product: "Side Project"
+tier: "flagship"
+tags: ["AI Product", "0→1", "Next.js", "UX Architecture"]
+stack: ["Next.js 15", "TypeScript", "Gemini API", "Tailwind CSS"]
+featured: true
+published: true
+order: 3
+coverLabel: "Haire"
+icon: "spark"
+accent: "#8ed1f5"
+externalUrl: "https://haire-fawn.vercel.app/"
+headlineMetric: "Multi-portal search & ATS black hole → Single-page CV match + inline recruiter outreach"
+metrics:
+  - label: "Onboarding flow"
+    before: "Long multi-step profile forms"
+    after: "1-bar LinkedIn URL, catch-all shortcut, or PDF CV"
+  - label: "Job fit evaluation"
+    before: "Manual JD guesswork"
+    after: "Batch AI Match Score (0–100%) + 2-col Skill Gap"
+  - label: "Outreach workflow"
+    before: "Manual HR lookup & blank email"
+    after: "Inline Recruiter Finder + ID/EN Cold DM & Email"
+  - label: "Offline resilience"
+    before: ""
+    after: "12h cache + deterministic mock fallback"
+---
+
+## Context
+
+Looking for a job in Indonesia or remote roles abroad usually means jumping across multiple job boards, guessing whether your background actually fits a job description, and sending applications into an ATS black hole where no human ever reads them.
+
+I built **Haire** as a personal 0→1 product to test a calmer, faster alternative: a single-page editorial workspace where a candidate drops in a LinkedIn URL or PDF CV once and immediately sees ranked matches, skill gaps, and a direct way to reach the hiring team.
+
+## The problem
+
+Three frictions stood out in existing job-search workflows:
+
+- **Onboarding fatigue before seeing value.** Most platforms force candidates through multi-page account creation and manual form filling before showing a single relevant listing.
+- **Opaque job fit.** Job descriptions are long and inconsistent, making it hard to tell quickly what aligns with your experience and what is missing.
+- **Zero path past the ATS.** Applying through a portal button alone rarely differentiates a candidate; finding the right HR or hiring manager and writing a tailored note takes too much manual effort per role.
+
+<BeforeAfter title="Traditional job boards vs. Haire">
+  <CompareRow label="Entry point" before="Sign up and fill multi-page profile forms" after="Paste LinkedIn URL, use URL shortcut, or upload PDF CV" />
+  <CompareRow label="Navigation" before="Multi-route pages, sidebars, and modal drawers" after="Single-page editorial sheet (~840px) with inline states" />
+  <CompareRow label="JD matching" before="Manual keyword scanning" after="Batch Gemini scoring + 2-column fit vs. skill gap" />
+  <CompareRow label="Recruiter outreach" before="Manual LinkedIn search and blank message" after="Inline accordion finder + bilingual Cold Email & DM drafts" />
+</BeforeAfter>
+
+## Constraints
+
+- **Zero-friction MVP.** Users needed to test the core loop immediately without mandatory sign-up or database persistence blocking the first run.
+- **Strict API latency & token budget.** Parsing a CV, aggregating Indonesia + remote listings, and scoring 10–15 jobs had to stay fast (4–10 seconds) without firing separate LLM calls per listing.
+- **Third-party LinkedIn API limits.** Public LinkedIn scraping/APIs can hit rate limits or private profiles, so the input flow couldn't dead-end on an error toast.
+- **Graceful local/offline operation.** The app needed to remain 100% testable even when external provider keys are absent.
+
+## Options & decision
+
+Early on, I had to decide between a classic multi-page SaaS dashboard (separate routes for Profile, Job Feed, Saved Jobs, and Outreach Modal) versus a **single-page editorial sheet** inspired by *The Anti Job Board*.
+
+I chose the **single-page flow**. Every step — from pasting a URL, watching the inline progress ticker, tweaking extracted role tags, inspecting a job's fit breakdown, to drafting a recruiter message — happens in one continuous column without losing context.
+
+<Callout title="Key resilience decision" tone="lime">
+  **Inline 2-click PDF fallback:** When a LinkedIn URL is private or hits an API quota limit, Haire opens a PDF CV dropzone inline directly beneath the command bar instead of throwing a dead-end error — keeping the candidate moving in two clicks.
+</Callout>
+
+## How it works
+
+<FlowSteps title="Single-page matching & outreach pipeline">
+  <Step num="01" label="Unified command bar" detail="Accepts a LinkedIn URL, catch-all URL shortcut, or <=5 MB PDF CV, with a live sample card visible on first load." />
+  <Step num="02" label="Profile & job aggregation" detail="Extracts structured profile data and fetches deduplicated Indonesia and Remote Global/APAC listings." />
+  <Step num="03" label="Batch AI match scoring" detail="Runs a single structured Gemini call across listings to generate 0–100% scores and a 2-column fit vs. skill-gap breakdown." />
+  <Step num="04" label="Inline recruiter outreach" detail="On-demand accordion discovers HR/hiring managers and drafts bilingual (ID/EN) Cold Emails and <=300-char LinkedIn notes." />
+</FlowSteps>
+
+<RuleGrid title="Architecture & engineering guardrails">
+  <Rule title="Single-call batch scoring" detail="Scores 10–15 listings in one structured JSON Gemini request instead of N separate calls, keeping latency and token cost low." />
+  <Rule title="12h cache & IP rate limiting" detail="In-memory TTL caching prevents redundant LinkedIn and job API fetches across repeated queries." />
+  <Rule title="Zero-bloat PDF extraction" detail="Validates <=5 MB PDFs and extracts text via unpdf with a native Node zlib FlateDecode fallback." />
+  <Rule title="Deterministic mock fallback" detail="Automatically falls back to curated ID/Remote datasets and deterministic analyzers when API keys are unconfigured." />
+</RuleGrid>
+
+## Outcome
+
+Haire is live on Vercel with an end-to-end backend covering `/api/health`, `/api/profile/parse`, `/api/jobs/match`, and `/api/outreach/generate`, plus automated unit and route handler tests.
+
+## Takeaways
+
+**What worked well.** Designing the **inline progress ticker** and **live sample card** first. Showing a real example of *"Your Profile vs. What They're Looking For"* before the user even uploads a CV communicates the product value in three seconds.
+
+**What's next.** Adding optional Google Auth + cloud persistence for saving jobs across sessions (`Saved`, `Applied`, `Reached Out`, `Interview`), per-job CV bullet optimization, and weekly high-match digests.

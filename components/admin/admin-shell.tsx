@@ -12,6 +12,7 @@ import {
 import type { AboutData } from "@/lib/about";
 import type { StorageMode } from "@/lib/cms-storage";
 import type { CaseStudyMeta } from "@/lib/content";
+import { parseWorkMarkdown } from "@/lib/parse-work-markdown";
 
 type Props = {
   initialAuth: boolean;
@@ -143,6 +144,11 @@ export function AdminShell({
 
   const [saving, setSaving] = useState(false);
   const [previewingWork, setPreviewingWork] = useState(false);
+  const [showImporter, setShowImporter] = useState(false);
+  const [rawMarkdown, setRawMarkdown] = useState("");
+  const [importFileName, setImportFileName] = useState<string | undefined>(
+    undefined,
+  );
   const [notice, setNotice] = useState<{
     kind: "ok" | "err";
     text: string;
@@ -254,6 +260,74 @@ export function AdminShell({
     setNotice(null);
     setPreviewingWork(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const applyParsedMarkdown = (andPreview: boolean) => {
+    if (!rawMarkdown.trim()) {
+      flash("err", "Paste markdown content or choose a .md/.mdx file first.");
+      return;
+    }
+
+    const parsed = parseWorkMarkdown(rawMarkdown, importFileName);
+
+    setDraft((cur) => {
+      const nextTitle = parsed.title ?? cur.title;
+      const nextSlug = cur.isNew
+        ? slugify(parsed.slug || nextTitle || cur.slug)
+        : cur.slug;
+
+      return {
+        ...cur,
+        slug: nextSlug,
+        title: nextTitle,
+        summary: parsed.summary ?? cur.summary,
+        role: parsed.role ?? cur.role,
+        timeline: parsed.timeline ?? cur.timeline,
+        team: parsed.team ?? cur.team,
+        surface: parsed.surface ?? cur.surface,
+        status: parsed.status ?? cur.status,
+        product: parsed.product ?? cur.product,
+        tier: parsed.tier ?? cur.tier,
+        tagsText: parsed.tagsText ?? cur.tagsText,
+        stackText: parsed.stackText ?? cur.stackText,
+        featured: parsed.featured ?? cur.featured,
+        published: parsed.published ?? cur.published,
+        order: parsed.order ?? cur.order,
+        coverLabel: parsed.coverLabel ?? cur.coverLabel,
+        icon: parsed.icon ?? cur.icon,
+        accent: parsed.accent ?? cur.accent,
+        headlineMetric: parsed.headlineMetric ?? cur.headlineMetric,
+        externalUrl: parsed.externalUrl ?? cur.externalUrl,
+        metrics: parsed.metrics ?? cur.metrics,
+        content: parsed.content || cur.content,
+      };
+    });
+
+    setShowImporter(false);
+    setRawMarkdown("");
+    setImportFileName(undefined);
+
+    if (andPreview) {
+      setNotice(null);
+      setPreviewingWork(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      flash(
+        "ok",
+        "Parsed markdown into form fields. Review or click Preview before saving.",
+      );
+    }
+  };
+
+  const handleUploadMarkdownFile = async (
+    ev: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    setRawMarkdown(text);
+    setImportFileName(file.name);
+    ev.target.value = "";
   };
 
   const handleConfirmSaveWork = async () => {
@@ -604,16 +678,77 @@ export function AdminShell({
               <h2 className="display text-3xl leading-none">
                 {draft.isNew ? "New project" : draft.title || draft.slug}
               </h2>
-              {!draft.isNew ? (
-                <Link
-                  href={`/work/${draft.slug}`}
-                  target="_blank"
-                  className="link-underline font-mono text-[11px] uppercase tracking-wider text-ink-soft"
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowImporter((v) => !v)}
+                  className={`cursor-pointer border-2 border-ink px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                    showImporter
+                      ? "bg-ink text-lime"
+                      : "bg-cream-deep text-ink hover:bg-lime"
+                  }`}
                 >
-                  Open /work/{draft.slug} ↗
-                </Link>
-              ) : null}
+                  {showImporter ? "Close import ×" : "Paste / Import .md"}
+                </button>
+                {!draft.isNew ? (
+                  <Link
+                    href={`/work/${draft.slug}`}
+                    target="_blank"
+                    className="link-underline font-mono text-[11px] uppercase tracking-wider text-ink-soft"
+                  >
+                    Open /work/{draft.slug} ↗
+                  </Link>
+                ) : null}
+              </div>
             </div>
+
+            {showImporter ? (
+              <div className="space-y-3 border-2 border-ink bg-cream-deep/55 p-4 shadow-[4px_4px_0_0_var(--color-ink)]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="kicker text-ink">Quick Markdown Import</p>
+                    <p className="mt-0.5 text-[13px] text-ink-soft">
+                      Paste output from your skill (frontmatter + MDX body) or
+                      upload a <code>.md</code> / <code>.mdx</code> file.
+                    </p>
+                  </div>
+                  <label className="cursor-pointer border-2 border-ink bg-cream px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink hover:bg-lime">
+                    Upload .md/.mdx
+                    <input
+                      type="file"
+                      accept=".md,.mdx,text/markdown,text/plain"
+                      onChange={handleUploadMarkdownFile}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+
+                <textarea
+                  rows={10}
+                  value={rawMarkdown}
+                  onChange={(e) => setRawMarkdown(e.target.value)}
+                  placeholder={`---\ntitle: "My Case Study"\nsummary: "..."\nstatus: "Shipped"\nproduct: "Komtim"\npublished: false\n---\n\n## Context\n...`}
+                  className={`${inputCls} font-mono text-[12.5px] leading-relaxed`}
+                />
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => applyParsedMarkdown(false)}
+                    className="tap cursor-pointer border-2 border-ink bg-cream px-4 font-mono text-[11px] font-bold uppercase tracking-wider text-ink hover:bg-ink hover:text-cream"
+                  >
+                    Parse &amp; fill form
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyParsedMarkdown(true)}
+                    className="tap cursor-pointer border-2 border-ink bg-lime px-4 font-mono text-[11px] font-bold uppercase tracking-wider text-ink shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-ink hover:text-lime"
+                  >
+                    Parse &amp; preview →
+                  </button>
+                </div>
+              </div>
+            ) : null}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
